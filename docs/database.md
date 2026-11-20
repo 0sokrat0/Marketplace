@@ -1,6 +1,6 @@
 # База данных
 
-Схема приведена к третьей нормальной форме.
+Схема приведена к третьей нормальной форме. СУБД: SQLite (файл `marketplace.db`), в задании СУБД не названа. Схема и демо-данные лежат в `migrations/`.
 
 - Каждый атрибут атомарен: пароль хранится одним полем-хешем, адрес доставки одной строкой.
 - Справочники вынесены в отдельные таблицы: роли, статусы заказов, способы получения, категории, пункты выдачи.
@@ -11,36 +11,36 @@
 
 ```mermaid
 erDiagram
-    Roles ||--o{ Users : has
-    Users ||--o{ Orders : places
-    Users ||--o{ Reviews : writes
-    Users ||--o{ CartItems : owns
-    Users ||--o{ Favorites : owns
-    Categories ||--o{ Products : groups
-    Products ||--o{ Reviews : receives
-    Products ||--o{ CartItems : in
-    Products ||--o{ Favorites : in
-    Products ||--o{ OrderItems : sold_as
-    OrderStatuses ||--o{ Orders : describes
-    DeliveryMethods ||--o{ Orders : describes
-    PickupPoints ||--o{ Orders : receives
-    Orders ||--|{ OrderItems : contains
+    Role ||--o{ User : has
+    User ||--o{ Order : places
+    User ||--o{ Review : writes
+    User ||--o{ CartItem : owns
+    User ||--o{ Favorite : owns
+    Category ||--o{ Product : groups
+    Product ||--o{ Review : receives
+    Product ||--o{ CartItem : in
+    Product ||--o{ Favorite : in
+    Product ||--o{ OrderItem : sold_as
+    OrderStatus ||--o{ Order : describes
+    DeliveryMethod ||--o{ Order : describes
+    PickupPoint ||--o{ Order : receives
+    Order ||--|{ OrderItem : contains
 ```
 
 | Таблица | Ключ | Назначение |
 |---|---|---|
-| Roles | Id | Администратор, Пользователь |
-| Users | Id, уникальный Login | учетные записи, хеш пароля, роль |
-| Categories | Id, уникальный Name | категории товаров |
-| Products | Id | товар: цена, описание, файл изображения, остаток, штук в упаковке, доступность |
-| Reviews | Id, уникальная пара ProductId + UserId | оценка и отзыв, один на пользователя |
-| CartItems | UserId + ProductId | корзина |
-| Favorites | UserId + ProductId | избранное |
-| PickupPoints | Id | пункты выдачи |
-| OrderStatuses | Id | справочник статусов |
-| DeliveryMethods | Id | доставка или самовывоз |
-| Orders | Id | заказ: дата, пользователь, статус, способ, адрес или пункт выдачи |
-| OrderItems | Id | позиции заказа: количество и цена на момент покупки |
+| Role | id | Администратор, Пользователь |
+| User | id, уникальный login | учетные записи, хеш пароля, роль |
+| Category | id, уникальный name | категории товаров |
+| Product | id | товар: цена, описание, файл изображения, остаток, штук в упаковке, доступность |
+| Review | id, уникальная пара productId + userId | оценка и отзыв, один на пользователя |
+| CartItem | userId + productId | корзина |
+| Favorite | userId + productId | избранное |
+| PickupPoint | id | пункты выдачи |
+| OrderStatus | id | справочник статусов |
+| DeliveryMethod | id | доставка или самовывоз |
+| Order | id | заказ: дата, пользователь, статус, способ, адрес или пункт выдачи |
+| OrderItem | id | позиции заказа: количество и цена на момент покупки |
 
 Ограничения целостности заданы на уровне базы: цена и остаток не отрицательные, оценка от 1 до 5,
 количество в корзине и в заказе положительное.

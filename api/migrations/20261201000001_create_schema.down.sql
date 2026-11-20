@@ -1,0 +1,12 @@
+DROP TABLE OrderItem;
+DROP TABLE "Order";
+DROP TABLE DeliveryMethod;
+DROP TABLE OrderStatus;
+DROP TABLE PickupPoint;
+DROP TABLE Favorite;
+DROP TABLE CartItem;
+DROP TABLE Review;
+DROP TABLE Product;
+DROP TABLE Category;
+DROP TABLE User;
+DROP TABLE Role;

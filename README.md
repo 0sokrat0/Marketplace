@@ -1,16 +1,32 @@
 # Marketplace
 
-Учебный маркетплейс: база данных в третьей нормальной форме, REST API на ASP.NET Core
-и десктопное приложение на WPF.
+Учебный маркетплейс: база данных в третьей нормальной форме, REST API на Go
+и десктопное приложение на WPF (C#).
 
 ## Состав
 
-| Проект | Назначение |
+В корне две независимые папки: `api` на Go и `client` на C#.
+
+| Папка | Назначение |
 |---|---|
-| `Marketplace.Contracts` | общие DTO и правила заказа |
-| `Marketplace.Api` | база данных, авторизация, бизнес-логика, REST API |
-| `Marketplace.Client` | WPF-приложение |
-| `Marketplace.Api.Tests` | интеграционные тесты API |
+| `api` | REST API, база SQLite, миграции, тесты и всё, что нужно Go (`go.mod`, `Makefile`, `Dockerfile`) |
+| `client` | WPF-приложение `Marketplace.Client` и DTO `Marketplace.Contracts` на C#, решение `Marketplace.sln` |
+
+Устройство `api`:
+
+| Каталог | Назначение |
+|---|---|
+| `cmd/app`, `config`, `internal/app` | точка входа, настройки из окружения, сборка зависимостей |
+| `internal/entity` | домен: по файлу на сущность, правила заказа, ошибки-константы |
+| `internal/usecase` | интерфейсы слоя логики (`contracts.go`) и реализации по доменам: `user`, `catalog`, `review`, `cart`, `order` |
+| `internal/repo` | интерфейсы хранилища (`contracts.go`) и реализации на SQLite в `persistent/<домен>` |
+| `internal/controller/restapi` | HTTP-маршруты `/api/...`, DTO `request` и `response`, middleware |
+| `migrations` | SQL-миграции `*.up.sql` и `*.down.sql` |
+| `pkg` | `sqlite`, `jwt`, `password`, `logger`, `httpserver` без знаний о домене |
+| `integration-test` | сквозные сценарии на временной базе SQLite |
+
+Слои и стиль повторяют go-clean-template: контракты и моки `mockgen`, ошибки `entity.Err*`, обёртка ошибок
+«слой - метод - вызов», линтер `api/.golangci.yml` из шаблона (без `gomodguard_v2`, его нет в установленной версии).
 
 ## Документация
 
@@ -20,7 +36,9 @@
 ## Тесты
 
 ```bash
-dotnet test Marketplace.Api.Tests
+cd api
+make test
+make integration-test
 ```
 
 ## Работа в команде
@@ -30,11 +48,12 @@ dotnet test Marketplace.Api.Tests
 ## Запуск API
 
 ```bash
-dotnet run --project Marketplace.Api
+cd api
+make run
 ```
 
-API слушает адрес из `launchSettings.json`. База `marketplace.db` создается и заполняется при первом запуске.
-Swagger: `/swagger`.
+Настройки берутся из `api/.env.example` (`HTTP_PORT`, `DB_PATH`, `MIGRATIONS_DIR`, `JWT_SECRET`, `JWT_TOKEN_EXPIRY`). Миграции
+применяются при запуске и создают схему и демо-данные в `marketplace.db`.
 
 Тестовые учетные записи:
 
@@ -46,19 +65,21 @@ Swagger: `/swagger`.
 ## Быстрый запуск через Docker
 
 ```bash
+cd api
 make up      # собрать образ и запустить API на http://localhost:5081
 make logs    # журнал API
 make down    # остановить
 make clean   # остановить и стереть базу
 ```
 
-Swagger: `http://localhost:5081/swagger`. База лежит в томе `marketplace-data`. Без Docker: `make run` и `make test`.
+База лежит в томе `marketplace-data`. Без Docker: `make run` и `make test`.
 
 ## Запуск клиента
 
 WPF-приложение запускается только на Windows. Сначала запустите API, затем:
 
 ```bash
+cd client
 dotnet run --project Marketplace.Client
 ```
 

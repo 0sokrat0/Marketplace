@@ -1,0 +1,7 @@
+DELETE FROM PickupPoint;
+DELETE FROM Product;
+DELETE FROM Category;
+DELETE FROM User;
+DELETE FROM DeliveryMethod;
+DELETE FROM OrderStatus;
+DELETE FROM Role;
