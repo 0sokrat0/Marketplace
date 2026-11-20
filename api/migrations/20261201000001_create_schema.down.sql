@@ -1,0 +1,12 @@
+DROP TABLE order_item;
+DROP TABLE orders;
+DROP TABLE delivery_method;
+DROP TABLE order_status;
+DROP TABLE pickup_point;
+DROP TABLE favorite;
+DROP TABLE cart_item;
+DROP TABLE review;
+DROP TABLE product;
+DROP TABLE category;
+DROP TABLE user;
+DROP TABLE role;

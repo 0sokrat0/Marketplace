@@ -1,0 +1,13 @@
+services:
+  api:
+    build: .
+    ports:
+      - "5081:8080"
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-marketplace-development-signing-key-change-me-0123456789}
+    volumes:
+      - marketplace-data:/data
+    restart: unless-stopped
+
+volumes:
+  marketplace-data:
